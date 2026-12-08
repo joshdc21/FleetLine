@@ -1,0 +1,106 @@
+:root {
+  /* Brand palette */
+  --color-page: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-navy: #0e2140;
+  --color-navy-hover: #17325c;
+  --color-ink: #15243b;
+  --color-muted: #65738a;
+  --color-border: #cbd5e1;
+  --color-accent: #2563eb;
+  --color-accent-soft: rgba(37, 99, 235, 0.16);
+  --color-on-dark: #ffffff;
+  --color-on-dark-muted: #b8c8e2;
+  --color-on-dark-body: #c3cfe1;
+  --color-error: #ab2d40;
+  --color-error-border: #c33b4e;
+  --color-error-surface: #feecee;
+  --color-error-ring: rgba(195, 59, 78, 0.12);
+  --color-success: #067647;
+  --color-danger: var(--color-error);
+  --color-danger-hover: var(--color-error-border);
+
+  /* Dashboard surfaces */
+  --color-surface-subtle: #f8fafc;
+  --color-row-alt: #fcfdfe;
+  --color-border-soft: #e4e9f0;
+  --color-sidebar-active: #243e63;
+  --color-sidebar-text: #afbed3;
+  --color-sidebar-brand-muted: #b2c4df;
+  --color-status-upcoming-bg: #eaf1ff;
+  --color-status-upcoming-text: #2457ac;
+  --color-status-active-bg: #eaf6f0;
+  --color-status-active-text: #216547;
+
+  /* Typography */
+  --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Shape */
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --focus-ring: 0 0 0 3px var(--color-accent-soft);
+  --shadow-card: 0 2px 5px rgba(13, 31, 59, 0.03);
+
+  /* Layout */
+  --layout-panel-width: 560px;
+  --layout-gutter: 56px;
+  --form-width: 400px;
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

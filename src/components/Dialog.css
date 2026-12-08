@@ -1,0 +1,333 @@
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(14, 33, 64, 0.55);
+  animation: dialog-fade-in 150ms ease;
+}
+
+@keyframes dialog-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xl);
+  animation: dialog-slide-up 200ms ease;
+}
+
+@keyframes dialog-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dialog--confirm {
+  max-width: 492px;
+}
+
+.dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 30px 30px 0;
+}
+
+.dialog__title {
+  color: var(--color-ink);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 33px;
+  margin: 0;
+}
+
+.dialog__close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.dialog__close:hover {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+
+.dialog__subtitle {
+  margin: 8px 30px 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.dialog__user-identity {
+  margin: 16px 30px 8px;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.dialog__message {
+  margin: 0 30px 12px;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.dialog__warning {
+  margin: 0 30px 20px;
+  color: var(--color-danger);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.dialog__form {
+  padding: 0 30px 30px;
+}
+
+.dialog__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 24px;
+  margin-top: 24px;
+}
+
+.dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dialog__field:nth-child(5) {
+  grid-column: 1;
+}
+
+.dialog__field:nth-child(6) {
+  grid-column: 2;
+}
+
+.dialog__label {
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.dialog__input,
+.dialog__select {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.dialog__input::placeholder,
+.dialog__select::placeholder {
+  color: var(--color-muted);
+}
+
+.dialog__input:hover,
+.dialog__select:hover {
+  border-color: var(--color-border-hover);
+}
+
+.dialog__input:focus,
+.dialog__select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dialog__input--error,
+.dialog__select--error {
+  border-color: var(--color-danger);
+}
+
+.dialog__input--error:focus,
+.dialog__select--error:focus {
+  box-shadow: 0 0 0 3px var(--color-danger-light);
+}
+
+.dialog__input--readonly {
+  background: var(--color-page);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.dialog__select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%2365738A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 42px;
+}
+
+.dialog__error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.dialog__footer-note {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  margin-right: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.dialog__btn {
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.dialog__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dialog__btn--cancel {
+  background: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
+}
+
+.dialog__btn--cancel:hover:not(:disabled) {
+  background: var(--color-hover);
+  border-color: var(--color-border-hover);
+}
+
+.dialog__btn--primary {
+  background: var(--color-navy);
+  color: var(--color-on-dark);
+}
+
+.dialog__btn--primary:hover:not(:disabled) {
+  background: var(--color-navy-hover);
+}
+
+.dialog__btn--danger {
+  background: var(--color-danger);
+  color: var(--color-on-dark);
+}
+
+.dialog__btn--danger:hover:not(:disabled) {
+  background: var(--color-danger-hover);
+}
+
+@media (max-width: 600px) {
+  .dialog {
+    max-height: calc(100vh - 24px);
+    border-radius: 12px;
+  }
+
+  .dialog__header {
+    padding: 24px 20px 0;
+  }
+
+  .dialog__subtitle {
+    margin: 8px 20px 0;
+  }
+
+  .dialog__user-identity {
+    margin: 16px 20px 8px;
+  }
+
+  .dialog__message {
+    margin: 0 20px 12px;
+  }
+
+  .dialog__warning {
+    margin: 0 20px 20px;
+  }
+
+  .dialog__form {
+    padding: 0 20px 24px;
+  }
+
+  .dialog__fields {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .dialog__field:nth-child(5),
+  .dialog__field:nth-child(6) {
+    grid-column: auto;
+  }
+
+  .dialog__footer-note {
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+  }
+
+  .dialog__actions {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .dialog__btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,21 @@
+.form-error-banner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-input);
+  background: var(--color-error-surface);
+  color: var(--color-error);
+}
+
+.form-error-banner__title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.form-error-banner__message {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+}

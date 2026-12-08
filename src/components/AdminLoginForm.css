@@ -1,0 +1,74 @@
+.login-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: var(--form-width);
+}
+
+.login-panel__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-panel__eyebrow {
+  color: var(--color-accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.login-panel__title {
+  color: var(--color-ink);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 44px;
+}
+
+.login-panel__description {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.login-panel__form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.login-panel__status {
+  color: var(--color-success);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.login-panel__guidance {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-panel__guidance-title {
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.login-panel__guidance-note {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+@media (max-width: 600px) {
+  .login-panel__title {
+    font-size: 26px;
+    line-height: 38px;
+  }
+}

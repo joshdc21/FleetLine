@@ -1,0 +1,58 @@
+.upcoming-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 144px;
+  padding: 14px 18px 16px;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.upcoming-card__top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.upcoming-card__id {
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.upcoming-card__customer {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upcoming-card__car {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upcoming-card__pickup {
+  color: var(--color-navy);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.upcoming-card__arrow {
+  margin-left: 4px;
+}

@@ -1,0 +1,55 @@
+.admin-shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--color-page);
+}
+
+.admin-workspace {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.admin-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  padding: 28px 32px;
+}
+
+.admin-shell__scrim {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .admin-shell {
+    display: block;
+  }
+
+  .admin-shell__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: rgba(14, 33, 64, 0.45);
+  }
+
+  .admin-page {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-page {
+    gap: 20px;
+    padding: 20px 16px;
+  }
+}

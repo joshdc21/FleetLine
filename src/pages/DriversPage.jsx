@@ -1,0 +1,280 @@
+import { useState } from 'react'
+import { createDriver, getDrivers, patchDriver, deleteDriver } from '../api/driverService'
+import AdminLayout from '../components/AdminLayout'
+import AddDriverDialog from '../components/AddDriverDialog'
+import DeleteDriverDialog from '../components/DeleteDriverDialog'
+import DriverDetail from '../components/DriverDetail'
+import DriversMetrics from '../components/DriversMetrics'
+import DriversTable from '../components/DriversTable'
+import {
+  DRIVERS_FILTER_OPTIONS,
+  DRIVERS_HEADING,
+  getDriverMetrics,
+  mapApiDriver,
+  getPaginatedDrivers,
+} from '../utils/driversData'
+import './DriversPage.css'
+import '../components/DriverDetail.css'
+
+const PAGE_SIZE = 7
+
+function DriversPage({
+  session,
+  onNavigate,
+  onLogout,
+  drivers,
+  setDrivers,
+  driversLoading,
+  driversError,
+  setDriversError,
+}) {
+  const [search, setSearch] = useState('')
+  const [availabilityFilter, setAvailabilityFilter] = useState('all')
+  const [page, setPage] = useState(1)
+  const [isAddOpen, setIsAddOpen] = useState(false)
+  const [editingDriver, setEditingDriver] = useState(null)
+  const [deletingDriver, setDeletingDriver] = useState(null)
+  const [selectedDriverId, setSelectedDriverId] = useState(null)
+
+  const pagination = getPaginatedDrivers({
+    drivers,
+    page,
+    pageSize: PAGE_SIZE,
+    search,
+    availability: availabilityFilter,
+  })
+  const { items, total, totalPages, showingStart, showingEnd } = pagination
+  const selectedDriver = drivers.find((driver) => driver.id === selectedDriverId)
+  const metrics = getDriverMetrics(drivers)
+  const canShowDriverList =
+    !driversLoading && (!driversError || drivers.length > 0)
+
+  async function handleAddDriver(formData) {
+    await createDriver({
+      name: formData.fullName,
+      phoneNumber: formData.phone,
+      photo: formData.photoFile,
+      username: formData.username,
+      password: formData.password,
+    })
+
+    try {
+      const response = await getDrivers()
+      if (!Array.isArray(response)) {
+        throw new Error('The drivers API returned an invalid response.')
+      }
+      setDrivers(response.map(mapApiDriver))
+      setDriversError('')
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'An unexpected error occurred.'
+      setDriversError(`Driver was created, but the list could not be refreshed: ${message}`)
+    }
+
+    setSearch('')
+    setAvailabilityFilter('all')
+    setPage(1)
+    setIsAddOpen(false)
+  }
+
+  async function handleEditDriver(formData) {
+    if (editingDriver.id == null) {
+      throw new Error('Cannot update this driver because its API ID is missing.')
+    }
+
+    await patchDriver(editingDriver.id, formData)
+
+    let refreshedDrivers
+    try {
+      const response = await getDrivers()
+      if (!Array.isArray(response)) {
+        throw new Error('The drivers API returned an invalid response.')
+      }
+      refreshedDrivers = response.map(mapApiDriver)
+      setDrivers(refreshedDrivers)
+      setDriversError('')
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'An unexpected error occurred.'
+      setDriversError(`Driver was updated, but the list could not be refreshed: ${message}`)
+    }
+
+    setEditingDriver(null)
+  }
+
+  async function handleDeleteDriver() {
+    if (!deletingDriver) return
+
+    await deleteDriver(deletingDriver.id)
+    const remainingDrivers = drivers.filter((driver) => driver.id !== deletingDriver.id)
+    setDrivers(remainingDrivers)
+    setPage((current) => Math.min(current, Math.max(1, Math.ceil(remainingDrivers.length / PAGE_SIZE))))
+    setSelectedDriverId(null)
+    setDeletingDriver(null)
+
+    try {
+      const response = await getDrivers()
+      if (!Array.isArray(response)) {
+        throw new Error('The drivers API returned an invalid response.')
+      }
+      setDrivers(response.map(mapApiDriver))
+      setDriversError('')
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'An unexpected error occurred.'
+      setDriversError(`Driver was deleted, but the list could not be refreshed: ${message}`)
+    }
+  }
+
+  function handleOpenAdd() {
+    setIsAddOpen(true)
+  }
+
+  function handleSearchChange(value) {
+    setSearch(value)
+    setPage(1)
+  }
+
+  function handleAvailabilityChange(value) {
+    setAvailabilityFilter(value)
+    setPage(1)
+  }
+
+  function handleOpenEdit(driver) {
+    setEditingDriver(driver)
+  }
+
+  function handleOpenDelete(driver) {
+    setDeletingDriver(driver)
+  }
+
+  return (
+    <AdminLayout
+      session={session}
+      activeItem="drivers"
+      currentPage={selectedDriver?.fullName ?? 'Drivers'}
+      onNavigate={onNavigate}
+      onLogout={onLogout}
+    >
+      {selectedDriver ? (
+        <DriverDetail
+          driver={selectedDriver}
+          onBack={() => setSelectedDriverId(null)}
+          onEdit={() => handleOpenEdit(selectedDriver)}
+          onDelete={() => handleOpenDelete(selectedDriver)}
+        />
+      ) : (
+        <>
+          <header className="drivers-heading">
+            <div className="drivers-heading__text">
+              <h1 className="drivers-heading__title">{DRIVERS_HEADING.title}</h1>
+              <p className="drivers-heading__subtitle">{DRIVERS_HEADING.subtitle}</p>
+            </div>
+            <button type="button" className="drivers-heading__action" onClick={handleOpenAdd} disabled={driversLoading}>
+              + Add driver
+            </button>
+          </header>
+
+          {driversLoading ? <p role="status">Loading drivers…</p> : null}
+          {driversError ? <p role="alert">Unable to load drivers: {driversError}</p> : null}
+          {canShowDriverList ? <DriversMetrics metrics={metrics} /> : null}
+
+          {canShowDriverList ? <section className="drivers-toolbar" aria-label="Search and filters">
+            <div className="drivers-toolbar__search">
+              <svg className="drivers-toolbar__search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M16 16l5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              <input
+                type="search"
+                className="drivers-toolbar__search-input"
+                placeholder="Search drivers…"
+                value={search}
+                onChange={(event) => handleSearchChange(event.target.value)}
+                aria-label="Search drivers"
+              />
+            </div>
+
+            <select
+              className="drivers-toolbar__filter"
+              value={availabilityFilter}
+              onChange={(event) => handleAvailabilityChange(event.target.value)}
+              aria-label="Filter by availability"
+            >
+              {DRIVERS_FILTER_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </section> : null}
+
+          {canShowDriverList ? (
+            <DriversTable
+              drivers={items}
+              onView={(driver) => setSelectedDriverId(driver.id)}
+              onEdit={handleOpenEdit}
+              onDelete={handleOpenDelete}
+            />
+          ) : null}
+
+          {canShowDriverList ? <nav className="drivers-pagination" aria-label="Pagination">
+            <p className="drivers-pagination__info">
+              Showing {showingStart}–{showingEnd} of {total} records
+            </p>
+            <div className="drivers-pagination__controls">
+              <button
+                type="button"
+                className="drivers-pagination__btn"
+                disabled={page === 1}
+                onClick={() => setPage((current) => current - 1)}
+                aria-label="Previous page"
+              >
+                ‹ Previous
+              </button>
+              {Array.from({ length: Math.min(3, totalPages) }, (_, index) => index + 1).map((pageNumber) => (
+                <button
+                  key={pageNumber}
+                  type="button"
+                  className={`drivers-pagination__page${pageNumber === page ? ' drivers-pagination__page--active' : ''}`}
+                  onClick={() => setPage(pageNumber)}
+                  aria-label={`Page ${pageNumber}`}
+                  aria-current={pageNumber === page ? 'page' : undefined}
+                >
+                  {pageNumber}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="drivers-pagination__btn"
+                disabled={page >= totalPages}
+                onClick={() => setPage((current) => current + 1)}
+                aria-label="Next page"
+              >
+                Next ›
+              </button>
+            </div>
+          </nav> : null}
+        </>
+      )}
+
+      {isAddOpen ? (
+        <AddDriverDialog onSubmit={handleAddDriver} onCancel={() => setIsAddOpen(false)} />
+      ) : null}
+      {editingDriver ? (
+        <AddDriverDialog
+          driver={editingDriver}
+          onSubmit={handleEditDriver}
+          onCancel={() => setEditingDriver(null)}
+        />
+      ) : null}
+      {deletingDriver ? (
+        <DeleteDriverDialog
+          driver={deletingDriver}
+          onConfirm={handleDeleteDriver}
+          onCancel={() => setDeletingDriver(null)}
+        />
+      ) : null}
+    </AdminLayout>
+  )
+}
+
+export default DriversPage

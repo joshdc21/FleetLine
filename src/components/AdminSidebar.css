@@ -1,0 +1,142 @@
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 232px;
+  height: 100vh;
+  height: 100svh;
+  padding: 32px 20px 24px;
+  overflow: hidden;
+  background: var(--color-navy);
+  color: var(--color-on-dark);
+}
+
+.admin-sidebar__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-sidebar__logo {
+  color: var(--color-on-dark);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.admin-sidebar__tagline {
+  color: var(--color-sidebar-brand-muted);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 15px;
+}
+
+.admin-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.admin-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 46px;
+  padding: 0 0 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-sidebar-text);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.admin-sidebar__link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-on-dark);
+}
+
+.admin-sidebar__link--active {
+  background: var(--color-sidebar-active);
+  color: var(--color-on-dark);
+  font-weight: 500;
+}
+
+.admin-sidebar__link--active:hover {
+  background: var(--color-sidebar-active);
+}
+
+.admin-sidebar__icon-frame {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.admin-sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: auto;
+}
+
+.admin-sidebar__logout {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-sidebar-text);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  transition: color var(--transition-fast);
+}
+
+.admin-sidebar__logout:hover {
+  color: var(--color-on-dark);
+}
+
+.admin-sidebar__note {
+  color: var(--color-sidebar-text);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+@media (max-width: 900px) {
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 40;
+    height: 100vh;
+    height: 100dvh;
+    transform: translateX(-100%);
+    transition: transform 220ms ease;
+    box-shadow: 0 20px 40px rgba(8, 20, 40, 0.35);
+  }
+
+  .admin-sidebar--open {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar {
+    transition: none;
+  }
+}

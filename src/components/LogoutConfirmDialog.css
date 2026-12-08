@@ -1,0 +1,129 @@
+.logout-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(14, 33, 64, 0.42);
+}
+
+.logout-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(492px, 100%);
+  padding: 30px;
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: 0 16px 48px rgba(10, 23, 46, 0.18);
+}
+
+.logout-dialog__panel:focus {
+  outline: none;
+}
+
+.logout-dialog__header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logout-dialog__title {
+  color: var(--color-ink);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 33px;
+}
+
+.logout-dialog__close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 32px;
+}
+
+.logout-dialog__close:hover {
+  color: var(--color-ink);
+}
+
+.logout-dialog__description {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.logout-dialog__actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.logout-dialog__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 21px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.logout-dialog__button--cancel {
+  border: 1px solid var(--color-border-soft);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.logout-dialog__button--cancel:hover {
+  background: var(--color-surface-subtle);
+}
+
+.logout-dialog__button--confirm {
+  border: 1px solid var(--color-navy);
+  background: var(--color-navy);
+  color: var(--color-on-dark);
+}
+
+.logout-dialog__button--confirm:hover {
+  border-color: var(--color-navy-hover);
+  background: var(--color-navy-hover);
+}
+
+.logout-dialog__button:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 480px) {
+  .logout-dialog {
+    padding: 16px;
+  }
+
+  .logout-dialog__panel {
+    padding: 24px;
+  }
+
+  .logout-dialog__title {
+    font-size: 21px;
+    line-height: 30px;
+  }
+}

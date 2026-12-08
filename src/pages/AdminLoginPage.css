@@ -1,0 +1,39 @@
+.admin-login {
+  display: grid;
+  grid-template-columns: var(--layout-panel-width) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--color-surface);
+}
+
+.admin-login__content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px;
+  background: var(--color-surface);
+}
+
+@media (max-width: 1240px) {
+  .admin-login {
+    grid-template-columns: 480px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .admin-login {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .admin-login__content {
+    flex: 1;
+    padding: 48px 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-login__content {
+    padding: 36px 20px;
+  }
+}

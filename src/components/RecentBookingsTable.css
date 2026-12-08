@@ -1,0 +1,145 @@
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dashboard-section__header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.dashboard-section__title {
+  color: var(--color-ink);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 26px;
+}
+
+.dashboard-section__link {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.dashboard-section__link:hover {
+  text-decoration: underline;
+}
+
+.dashboard-section__meta {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.bookings-card {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.bookings-card__scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.bookings-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.bookings-table__col--id {
+  width: 12.26%;
+}
+
+.bookings-table__col--customer {
+  width: 15.76%;
+}
+
+.bookings-table__col--car {
+  width: 20.14%;
+}
+
+.bookings-table__col--driver {
+  width: 15.76%;
+}
+
+.bookings-table__col--dates {
+  width: 19.26%;
+}
+
+.bookings-table__col--status {
+  width: 16.82%;
+}
+
+.bookings-table thead tr {
+  height: 42px;
+  background: var(--color-surface-subtle);
+}
+
+.bookings-table th {
+  padding: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bookings-table td {
+  height: 54px;
+  padding: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bookings-table th:first-child,
+.bookings-table td:first-child {
+  padding-left: 20px;
+}
+
+.bookings-table th:last-child,
+.bookings-table td:last-child {
+  padding-right: 20px;
+}
+
+.bookings-table tbody tr {
+  background: var(--color-surface);
+}
+
+.bookings-table tbody tr.bookings-table__row--alt {
+  background: var(--color-row-alt);
+}
+
+.bookings-table__id {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .dashboard-section__link,
+  .dashboard-section__meta {
+    font-size: 11px;
+    line-height: 16px;
+  }
+}
