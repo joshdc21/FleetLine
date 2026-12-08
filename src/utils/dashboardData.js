@@ -1,6 +1,16 @@
 export const DASHBOARD_HEADING = {
   title: 'Your fleet, at a glance',
-  subtitle: 'Tuesday, 24 November 2026 · Here’s what’s happening today.',
+}
+
+export function getDashboardSubtitle(date = new Date()) {
+  const formattedDate = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
+
+  return `${formattedDate} · Here’s what’s happening today.`
 }
 
 export const OVERVIEW_METRICS = [
@@ -37,7 +47,7 @@ export const OVERVIEW_METRICS = [
   {
     id: 'booked-cars',
     label: 'Booked cars',
-    value: '32',
+    value: '—',
     caption: 'Currently on rental',
   },
 ]

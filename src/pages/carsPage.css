@@ -144,6 +144,26 @@
 .cars-table__cell--model { color: var(--color-ink); font-weight: 500; white-space: nowrap; }
 .cars-table__cell--license-plate { font-family: var(--font-mono); color: var(--color-muted); white-space: nowrap; }
 
+.cars-table__active-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.cars-table__active-status--true {
+  background: var(--color-status-active-bg);
+  color: var(--color-status-active-text);
+}
+
+.cars-table__active-status--false {
+  background: var(--color-error-surface);
+  color: var(--color-error);
+}
+
 .car-availability {
   display: inline-flex;
   align-items: center;

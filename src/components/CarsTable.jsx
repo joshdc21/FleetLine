@@ -9,7 +9,7 @@ function CarsTable({ cars, onView, onEdit, onDelete }) {
             <th scope="col">Color</th>
             <th scope="col">Size</th>
             <th scope="col">Fuel type</th>
-            <th scope="col">is_active</th>
+            <th scope="col">Available</th>
             <th scope="col">Actions</th>
           </tr>
         </thead>
@@ -23,7 +23,13 @@ function CarsTable({ cars, onView, onEdit, onDelete }) {
               <td className="cars-table__cell cars-table__cell--color">{car.color}</td>
               <td className="cars-table__cell cars-table__cell--size">{car.size}</td>
               <td className="cars-table__cell cars-table__cell--fuel-type">{car.fuelType}</td>
-              <td className="cars-table__cell">{String(car.is_active)}</td>
+              <td className="cars-table__cell">
+                <span
+                  className={`cars-table__active-status cars-table__active-status--${car.is_active}`}
+                >
+                  {String(car.is_active)}
+                </span>
+              </td>
               <td className="cars-table__cell cars-table__cell--actions">
                 <div className="cars-table__actions">
                   <button

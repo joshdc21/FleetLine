@@ -1,6 +1,6 @@
 export const LICENSE_HEADING = {
   title: 'Driving licenses',
-  subtitle: 'Manage customer licenses and monitor expiry dates.',
+  subtitle: 'Manage drivers licenses and monitor expiry dates.',
 }
 
 export const LICENSE_COUNTRIES = ['India', 'United States', 'United Kingdom', 'Canada', 'Australia']

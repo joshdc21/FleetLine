@@ -214,6 +214,16 @@
   color: var(--color-status-upcoming-text);
 }
 
+.driver-availability--on_trip {
+  background: var(--color-status-upcoming-bg);
+  color: var(--color-status-upcoming-text);
+}
+
+.driver-availability--off_duty {
+  background: var(--color-error-surface);
+  color: var(--color-error);
+}
+
 .driver-availability--unavailable {
   background: var(--color-error-surface);
   color: var(--color-error);

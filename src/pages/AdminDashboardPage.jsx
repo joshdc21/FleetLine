@@ -10,6 +10,7 @@ import RecentBookingsTable from '../components/RecentBookingsTable'
 import UpcomingBookingCard from '../components/UpcomingBookingCard'
 import {
   DASHBOARD_HEADING,
+  getDashboardSubtitle,
   OVERVIEW_METRICS,
 } from '../utils/dashboardData'
 import { formatBookingDate, formatBookingDates } from '../utils/bookingsData'
@@ -109,6 +110,15 @@ function AdminDashboardPage({
   const availableCarsCount = Object.entries(carStatusCounts)
     .find(([status]) => status.toLowerCase() === 'true')?.[1]
     ?? 0
+  const inProgressCarCount = new Set(
+    bookings
+      .filter((booking) => booking.rawStatus === 'in_progress')
+      .map((booking) => (
+        booking.licensePlate && booking.licensePlate !== '—'
+          ? `plate:${booking.licensePlate}`
+          : `booking:${booking.id}`
+      ))
+  ).size
 
   const overviewMetrics = OVERVIEW_METRICS.map((metric) =>
     metric.id === 'customers'
@@ -160,6 +170,16 @@ function AdminDashboardPage({
                 : carStatistics
                   ? metric.caption
                   : 'Loading available car count…',
+          }
+      : metric.id === 'booked-cars'
+        ? {
+            ...metric,
+            value: bookingsLoading || bookingsError ? '—' : String(inProgressCarCount),
+            caption: bookingsError
+              ? 'Unable to load booked car count'
+              : bookingsLoading
+                ? 'Loading booked car count…'
+                : metric.caption,
           }
       : metric
   )
@@ -219,7 +239,7 @@ function AdminDashboardPage({
             {DASHBOARD_HEADING.title}
           </h1>
           <p className="dashboard-heading__subtitle">
-            {DASHBOARD_HEADING.subtitle}
+            {getDashboardSubtitle()}
           </p>
         </div>
         <div className="dashboard-heading__actions">
