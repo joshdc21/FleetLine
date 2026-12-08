@@ -3,6 +3,7 @@ import { getCarStatistics } from '../api/carService'
 import { getDriverStatistics } from '../api/driverService'
 import { getUserStatistics } from '../api/userService'
 import { getBookingStatistics } from '../api/bookingService'
+import { runReminders } from '../api/notificationService'
 import AdminLayout from '../components/AdminLayout'
 import MetricCard from '../components/MetricCard'
 import RecentBookingsTable from '../components/RecentBookingsTable'
@@ -15,6 +16,20 @@ import { formatBookingDate, formatBookingDates } from '../utils/bookingsData'
 import './AdminDashboardPage.css'
 
 const TODAY = new Date().toISOString().slice(0, 10)
+
+function formatRemindersResult(result) {
+  const expired = Number(result?.expiredBookings) || 0
+  const reverted = Number(result?.revertedExtensions) || 0
+  const payments = Number(result?.paymentReminders) || 0
+  const returns = Number(result?.returnReminders) || 0
+
+  if (!expired && !reverted && !payments && !returns) {
+    return 'Reminders checked — nothing needed sending right now.'
+  }
+
+  const plural = (count, label) => `${count} ${label}${count === 1 ? '' : 's'}`
+  return `Done — ${plural(payments, 'payment reminder')}, ${plural(returns, 'return reminder')}, ${plural(expired, 'expired booking')} closed, ${plural(reverted, 'extension')} reverted.`
+}
 
 function AdminDashboardPage({
   session,
@@ -32,6 +47,7 @@ function AdminDashboardPage({
   const [userStatisticsError, setUserStatisticsError] = useState('')
   const [bookingStatistics, setBookingStatistics] = useState(null)
   const [bookingStatisticsError, setBookingStatisticsError] = useState('')
+  const [remindersState, setRemindersState] = useState({ status: 'idle', message: '' })
 
   useEffect(() => {
     let isMounted = true
@@ -162,14 +178,32 @@ function AdminDashboardPage({
   const upcomingBookings = bookings
     .filter((booking) => (
       booking.startDate >= TODAY
-      && !['Cancelled', 'Completed'].includes(booking.status)
+      && !['cancelled', 'completed', 'expired'].includes(booking.rawStatus)
     ))
     .sort((left, right) => left.startDate.localeCompare(right.startDate))
     .slice(0, 3)
     .map((booking) => ({
       ...booking,
-      pickup: `${formatBookingDate(booking.startDate)} · ${booking.startTime}`,
+      pickup: booking.startTime
+        ? `${formatBookingDate(booking.startDate)} · ${booking.startTime}`
+        : formatBookingDate(booking.startDate),
     }))
+
+  async function handleRunReminders() {
+    if (remindersState.status === 'running') return
+
+    setRemindersState({ status: 'running', message: 'Running reminders…' })
+
+    try {
+      const result = await runReminders()
+      setRemindersState({ status: 'done', message: formatRemindersResult(result) })
+    } catch (error) {
+      setRemindersState({
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Failed to run the reminders.',
+      })
+    }
+  }
 
   return (
     <AdminLayout
@@ -188,12 +222,25 @@ function AdminDashboardPage({
             {DASHBOARD_HEADING.subtitle}
           </p>
         </div>
-        <button 
-        type="button" 
-        className="dashboard-heading__action"
-        onClick={() => onNavigate?.('create-booking')}>
-          {'+  Create booking'}
-        </button>
+        <div className="dashboard-heading__actions">
+          <button
+            type="button"
+            className="dashboard-heading__action"
+            onClick={handleRunReminders}
+            disabled={remindersState.status === 'running'}
+            title="Check expiries and send payment/return reminders without waiting for the daily cron"
+          >
+            {remindersState.status === 'running' ? 'Running…' : 'Run reminders'}
+          </button>
+          {remindersState.message ? (
+            <p
+              className={`dashboard-reminders-status dashboard-reminders-status--${remindersState.status}`}
+              role="status"
+            >
+              {remindersState.message}
+            </p>
+          ) : null}
+        </div>
       </header>
 
       <section className="dashboard-metrics" aria-label="Overview metrics">

@@ -1,14 +1,22 @@
-import { getAdminSession } from './adminSession'
+import { clearAdminSession, getAdminSession } from './adminSession'
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? 'https://api.fleetline-sgu.duckdns.org'
 
+export const SESSION_EXPIRED_EVENT = 'fleetline:session-expired'
+
+function notifySessionExpired() {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+}
+
 export class ApiError extends Error {
-  constructor(message, status = null, code = 'API_ERROR') {
+  constructor(message, status = null, code = 'API_ERROR', details = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
+    this.details = details
   }
 }
 
@@ -31,6 +39,7 @@ export async function apiRequest(
     const session = getAdminSession()
 
     if (!session) {
+      notifySessionExpired()
       throw new ApiError('Your session has expired. Please sign in again.', 401, 'UNAUTHENTICATED')
     }
 
@@ -66,6 +75,11 @@ export async function apiRequest(
   }
 
   if (!response.ok) {
+    if (response.status === 401 && authenticated) {
+      clearAdminSession()
+      notifySessionExpired()
+    }
+
     const fallbackMessage = `API request failed (HTTP ${response.status}).`
     const message = typeof responseData?.message === 'string'
       ? responseData.message
@@ -73,7 +87,7 @@ export async function apiRequest(
         ? responseData.message.filter((item) => typeof item === 'string').join(' ') || fallbackMessage
         : fallbackMessage
 
-    throw new ApiError(message, response.status)
+    throw new ApiError(message, response.status, 'API_ERROR', responseData)
   }
 
   return responseData

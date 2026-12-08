@@ -4,6 +4,7 @@ import {
   HomeIcon,
   LicenseIcon,
   LogoutIcon,
+  MapIcon,
   ProfileIcon,
 } from './NavIcons'
 import './AdminSidebar.css'
@@ -14,6 +15,7 @@ const NAV_ITEMS = [
   { id: 'drivers', label: 'Drivers', Icon: ProfileIcon },
   { id: 'cars', label: 'Cars', Icon: CarIcon },
   { id: 'bookings', label: 'Bookings', Icon: BookingsIcon },
+  { id: 'tracking', label: 'Live Map', Icon: MapIcon },
   { id: 'licenses', label: 'Driving Licenses', Icon: LicenseIcon },
 ]
 

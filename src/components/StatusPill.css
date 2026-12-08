@@ -10,12 +10,36 @@
   white-space: nowrap;
 }
 
-.status-pill--upcoming {
+.status-pill--upcoming,
+.status-pill--confirmed,
+.status-pill--held {
   background: var(--color-status-upcoming-bg);
   color: var(--color-status-upcoming-text);
 }
 
-.status-pill--active {
+.status-pill--active,
+.status-pill--in-progress,
+.status-pill--completed,
+.status-pill--refunded,
+.status-pill--paid {
   background: var(--color-status-active-bg);
   color: var(--color-status-active-text);
+}
+
+.status-pill--pending-payment,
+.status-pill--unpaid {
+  background: var(--color-status-pending-bg);
+  color: var(--color-status-pending-text);
+}
+
+.status-pill--cancelled,
+.status-pill--expired,
+.status-pill--withheld {
+  background: var(--color-error-surface);
+  color: var(--color-error);
+}
+
+.status-pill--unknown {
+  background: var(--color-status-neutral-bg);
+  color: var(--color-status-neutral-text);
 }

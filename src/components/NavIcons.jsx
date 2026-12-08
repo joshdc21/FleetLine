@@ -105,6 +105,27 @@ export function LicenseIcon({ className }) {
   )
 }
 
+export function MapIcon({ className }) {
+  return (
+    <svg
+      className={className}
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M10 17.9167C10 17.9167 16.25 13.125 16.25 8.33333C16.25 4.8731 13.4603 2.08333 10 2.08333C6.53976 2.08333 3.75 4.8731 3.75 8.33333C3.75 13.125 10 17.9167 10 17.9167Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <circle cx="10" cy="8.25" r="2.3" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  )
+}
+
 export function LogoutIcon({ className }) {
   return (
     <svg

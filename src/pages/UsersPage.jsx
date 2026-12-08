@@ -7,6 +7,7 @@ import EditUserDialog from '../components/EditUserDialog'
 import DeleteUserDialog from '../components/DeleteUserDialog'
 import { createUser, deleteUser, getAllUsers, patchUser } from '../api/userService'
 import {
+  USER_STATUS,
   USERS_HEADING,
   USERS_FILTER_OPTIONS,
   getPaginatedUsers,
@@ -157,6 +158,30 @@ function UsersPage({ session, onNavigate, onLogout, users = [], setUsers, setUse
     }
   }
 
+  async function handleDisableUser() {
+    if (!deletingUser) return
+
+    const disabledUserId = deletingUser.id
+    await patchUser(disabledUserId, { isActive: false })
+
+    setUsers((currentUsers) => currentUsers.map((user) => (
+      user.id === disabledUserId ? { ...user, status: USER_STATUS.INACTIVE } : user
+    )))
+    setDeletingUser(null)
+
+    try {
+      const response = await getAllUsers()
+      if (!Array.isArray(response)) {
+        throw new Error('The users API returned an invalid response.')
+      }
+      setUsers(response.map(mapApiUser))
+      setUsersError('')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'An unexpected error occurred.'
+      setUsersError(`User was disabled, but the list could not be refreshed: ${message}`)
+    }
+  }
+
   return (
     <AdminLayout
       session={session}
@@ -263,7 +288,7 @@ function UsersPage({ session, onNavigate, onLogout, users = [], setUsers, setUse
       )}
 
       {deletingUser && (
-        <DeleteUserDialog user={deletingUser} onConfirm={handleDeleteConfirm} onCancel={handleCloseDelete} />
+        <DeleteUserDialog user={deletingUser} onConfirm={handleDeleteConfirm} onSoftDelete={handleDisableUser} onCancel={handleCloseDelete} />
       )}
     </AdminLayout>
   )

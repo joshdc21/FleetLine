@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import './Dialog.css'
 
-function DeleteUserDialog({ user, onConfirm, onCancel }) {
+function DeleteUserDialog({ user, onConfirm, onCancel, onSoftDelete }) {
   const dialogRef = useRef(null)
   const [isConfirming, setIsConfirming] = useState(false)
+  const [isSoftDeleting, setIsSoftDeleting] = useState(false)
+  const [isSoftAvailable, setIsSoftAvailable] = useState(false)
   const [confirmError, setConfirmError] = useState('')
+  const isBusy = isConfirming || isSoftDeleting
 
   useEffect(() => {
     const confirmBtn = dialogRef.current?.querySelector('.dialog__btn--danger')
@@ -13,7 +16,7 @@ function DeleteUserDialog({ user, onConfirm, onCancel }) {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && !isConfirming) onCancel()
+      if (e.key === 'Escape' && !isBusy) onCancel()
       if (e.key === 'Tab') trapFocus(e)
     }
     document.addEventListener('keydown', handleKeyDown)
@@ -23,7 +26,7 @@ function DeleteUserDialog({ user, onConfirm, onCancel }) {
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = prevOverflow
     }
-  }, [isConfirming, onCancel])
+  }, [isBusy, onCancel])
 
   function trapFocus(e) {
     const focusable = dialogRef.current?.querySelectorAll(
@@ -50,8 +53,27 @@ function DeleteUserDialog({ user, onConfirm, onCancel }) {
       confirmed = true
     } catch (error) {
       setConfirmError(error instanceof Error ? error.message : 'Could not delete the user.')
+      setIsSoftAvailable(
+        error?.status === 409 || error?.details?.reason === 'user_has_active_bookings'
+      )
     } finally {
       if (!confirmed) setIsConfirming(false)
+    }
+  }
+
+  async function handleSoftDelete() {
+    if (!onSoftDelete) return
+
+    setIsSoftDeleting(true)
+    setConfirmError('')
+    try {
+      await onSoftDelete()
+    } catch (error) {
+      setConfirmError(
+        error instanceof Error ? error.message : 'Could not disable the account.'
+      )
+    } finally {
+      setIsSoftDeleting(false)
     }
   }
 
@@ -71,12 +93,23 @@ function DeleteUserDialog({ user, onConfirm, onCancel }) {
           This customer record will be permanently deleted. Review any linked bookings before continuing.
         </p>
         {confirmError ? <p className="dialog__error" role="alert">{confirmError}</p> : null}
+        {isSoftAvailable ? (
+          <p className="dialog__soft-hint">
+            This account still has an active booking, so it cannot be deleted. You can disable it
+            instead — the history is kept and it simply cannot sign in or book again.
+          </p>
+        ) : null}
         <p className="dialog__warning">This action cannot be undone.</p>
         <div className="dialog__actions">
-          <button type="button" className="dialog__btn dialog__btn--cancel" onClick={onCancel} disabled={isConfirming}>
+          <button type="button" className="dialog__btn dialog__btn--cancel" onClick={onCancel} disabled={isBusy}>
             Cancel
           </button>
-          <button type="button" className="dialog__btn dialog__btn--danger" onClick={handleConfirm} disabled={isConfirming}>
+          {isSoftAvailable ? (
+            <button type="button" className="dialog__btn dialog__btn--soft" onClick={handleSoftDelete} disabled={isBusy}>
+              {isSoftDeleting ? 'Disabling…' : 'Disable account instead'}
+            </button>
+          ) : null}
+          <button type="button" className="dialog__btn dialog__btn--danger" onClick={handleConfirm} disabled={isBusy}>
             {isConfirming ? 'Deleting…' : 'Delete user'}
           </button>
         </div>

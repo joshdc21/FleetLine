@@ -21,6 +21,22 @@ export async function getUsers({ page = 1, limit = USERS_PAGE_SIZE } = {}) {
     }
 }
 
+export async function getUserById(userId) {
+    try {
+        const user = await apiRequest(`/admin/users/${encodeURIComponent(userId)}`, {
+            method: 'GET',
+            authenticated: true
+        });
+
+        return user;
+    } catch (error) {
+        if (error instanceof ApiError) {
+            throw error;
+        }
+        throw new ApiError('Failed to fetch the user');
+    }
+}
+
 export async function getAllUsers() {
     const allUsers = [];
     const seenIds = new Set();

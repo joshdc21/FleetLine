@@ -31,6 +31,12 @@
   --color-status-upcoming-text: #2457ac;
   --color-status-active-bg: #eaf6f0;
   --color-status-active-text: #216547;
+  --color-status-pending-bg: #fdf1dc;
+  --color-status-pending-text: #8a5300;
+  --color-status-neutral-bg: #eef2f7;
+  --color-status-neutral-text: #4a5a72;
+  --color-hover: #f1f5fb;
+  --color-accent-light: rgba(37, 99, 235, 0.16);
 
   /* Typography */
   --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;

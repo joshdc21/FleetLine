@@ -1,0 +1,315 @@
+.compare-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.compare-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.compare-state h2 {
+  margin: 0;
+}
+
+.compare-state p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.compare-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.compare-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 18px 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.compare-summary__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(110px, 1fr));
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.compare-summary__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 10px;
+  background: var(--color-surface-subtle);
+}
+
+.compare-summary__stat strong {
+  color: var(--color-ink);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.compare-summary__stat span {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.compare-summary__stat--pre-existing {
+  border-color: #e5c07b;
+  background: var(--color-status-pending-bg);
+}
+
+.compare-summary__stat--pre-existing strong {
+  color: var(--color-status-pending-text);
+}
+
+.compare-summary__stat--new-damage {
+  border-color: var(--color-error-border);
+  background: var(--color-error-surface);
+}
+
+.compare-summary__stat--new-damage strong {
+  color: var(--color-error);
+}
+
+.compare-summary__stat--clear {
+  border-color: #9ed3b8;
+  background: var(--color-status-active-bg);
+}
+
+.compare-summary__stat--clear strong {
+  color: var(--color-status-active-text);
+}
+
+.compare-summary__dates {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 240px;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.compare-summary__dates div {
+  min-width: 0;
+}
+
+.compare-summary__dates dt {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.compare-summary__dates dd {
+  margin: 2px 0 0;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.compare-banner {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-status-pending-bg);
+  color: var(--color-status-pending-text);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.compare-outline-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compare-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.compare-zone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare-zone-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 8px;
+  background: var(--color-surface);
+  text-align: left;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.compare-zone-row:hover {
+  border-color: var(--color-accent);
+}
+
+.compare-zone-row__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.compare-zone-row__count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-page);
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+}
+
+.compare-zone-row__status {
+  color: var(--color-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.compare-zone-row--pre-existing {
+  border-left: 3px solid #c08a25;
+  background: var(--color-status-pending-bg);
+}
+
+.compare-zone-row--pre-existing .compare-zone-row__status {
+  color: var(--color-status-pending-text);
+}
+
+.compare-zone-row--new-damage {
+  border-left: 3px solid var(--color-error-border);
+  background: var(--color-error-surface);
+}
+
+.compare-zone-row--new-damage .compare-zone-row__status {
+  color: var(--color-error);
+}
+
+.compare-zone-row--clear {
+  border-left: 3px solid #9ed3b8;
+}
+
+.compare-zone-row--clear .compare-zone-row__status {
+  color: var(--color-status-active-text);
+}
+
+.compare-guide ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare-guide li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.compare-guide li strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.compare-guide__dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: 3px;
+  border: 1px solid var(--color-border);
+}
+
+.compare-guide__dot--pre-existing {
+  border-color: #e5c07b;
+  background: var(--color-status-pending-bg);
+}
+
+.compare-guide__dot--new-damage {
+  border-color: var(--color-error-border);
+  background: var(--color-error-surface);
+}
+
+.compare-guide__dot--clear {
+  border-color: #9ed3b8;
+  background: var(--color-status-active-bg);
+}
+
+.handover-legend__item--pre-existing::before {
+  border-color: #e5c07b;
+  background: var(--color-status-pending-bg);
+}
+
+.handover-legend__item--new-damage::before {
+  border-color: var(--color-error-border);
+  background: var(--color-error-surface);
+}
+
+@media (max-width: 1000px) {
+  .compare-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .compare-summary {
+    flex-direction: column;
+  }
+
+  .compare-summary__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-summary__dates {
+    min-width: 0;
+  }
+}

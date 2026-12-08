@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import './Dialog.css'
 
-function DeleteDriverDialog({ driver, onConfirm, onCancel }) {
+function DeleteDriverDialog({ driver, onConfirm, onCancel, onSoftDelete }) {
   const dialogRef = useRef(null)
   const [isConfirming, setIsConfirming] = useState(false)
+  const [isRetiring, setIsRetiring] = useState(false)
+  const [isSoftAvailable, setIsSoftAvailable] = useState(false)
   const [confirmError, setConfirmError] = useState('')
+  const isBusy = isConfirming || isRetiring
 
   useEffect(() => {
     dialogRef.current?.querySelector('.dialog__btn--danger')?.focus()
@@ -12,7 +15,7 @@ function DeleteDriverDialog({ driver, onConfirm, onCancel }) {
 
   useEffect(() => {
     function handleKeyDown(event) {
-      if (event.key === 'Escape' && !isConfirming) onCancel()
+      if (event.key === 'Escape' && !isBusy) onCancel()
       if (event.key !== 'Tab') return
 
       const focusable = dialogRef.current?.querySelectorAll('button:not(:disabled)')
@@ -36,7 +39,7 @@ function DeleteDriverDialog({ driver, onConfirm, onCancel }) {
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousOverflow
     }
-  }, [isConfirming, onCancel])
+  }, [isBusy, onCancel])
 
   async function handleConfirm() {
     setIsConfirming(true)
@@ -47,8 +50,25 @@ function DeleteDriverDialog({ driver, onConfirm, onCancel }) {
       confirmed = true
     } catch (error) {
       setConfirmError(error instanceof Error ? error.message : 'Could not delete the driver.')
+      setIsSoftAvailable(
+        error?.status === 409 || error?.details?.reason === 'driver_has_active_bookings'
+      )
     } finally {
       if (!confirmed) setIsConfirming(false)
+    }
+  }
+
+  async function handleSoftDelete() {
+    if (!onSoftDelete) return
+
+    setIsRetiring(true)
+    setConfirmError('')
+    try {
+      await onSoftDelete()
+    } catch (error) {
+      setConfirmError(error instanceof Error ? error.message : 'Could not retire the driver.')
+    } finally {
+      setIsRetiring(false)
     }
   }
 
@@ -72,7 +92,7 @@ function DeleteDriverDialog({ driver, onConfirm, onCancel }) {
             className="dialog__close"
             onClick={onCancel}
             aria-label="Close dialog"
-            disabled={isConfirming}
+            disabled={isBusy}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -84,21 +104,37 @@ function DeleteDriverDialog({ driver, onConfirm, onCancel }) {
           This driver profile and photo will be permanently deleted. Review any upcoming assignments first.
         </p>
         {confirmError ? <p className="dialog__error" role="alert">{confirmError}</p> : null}
+        {isSoftAvailable ? (
+          <p className="dialog__soft-hint">
+            This driver still has an active booking, so the profile cannot be deleted. You can retire
+            them instead — history is kept and they simply cannot be assigned to new rentals.
+          </p>
+        ) : null}
         <p className="dialog__warning">This action cannot be undone.</p>
         <div className="dialog__actions">
           <button
             type="button"
             className="dialog__btn dialog__btn--cancel"
             onClick={onCancel}
-            disabled={isConfirming}
+            disabled={isBusy}
           >
             Cancel
           </button>
+          {isSoftAvailable ? (
+            <button
+              type="button"
+              className="dialog__btn dialog__btn--soft"
+              onClick={handleSoftDelete}
+              disabled={isBusy}
+            >
+              {isRetiring ? 'Retiring…' : 'Retire driver instead'}
+            </button>
+          ) : null}
           <button
             type="button"
             className="dialog__btn dialog__btn--danger"
             onClick={handleConfirm}
-            disabled={isConfirming}
+            disabled={isBusy}
           >
             {isConfirming ? 'Deleting…' : 'Delete driver'}
           </button>

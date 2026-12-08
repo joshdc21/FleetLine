@@ -209,6 +209,17 @@
   line-height: 16px;
 }
 
+.dialog__soft-hint {
+  margin: 0 30px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-status-pending-bg);
+  border-radius: 8px;
+  background: var(--color-status-pending-bg);
+  color: var(--color-status-pending-text);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .dialog__footer-note {
   display: flex;
   justify-content: space-between;
@@ -275,6 +286,16 @@
   background: var(--color-danger-hover);
 }
 
+.dialog__btn--soft {
+  border: 1px solid var(--color-accent);
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.dialog__btn--soft:hover:not(:disabled) {
+  background: var(--color-accent-soft);
+}
+
 @media (max-width: 600px) {
   .dialog {
     max-height: calc(100vh - 24px);
@@ -295,6 +316,10 @@
 
   .dialog__message {
     margin: 0 20px 12px;
+  }
+
+  .dialog__soft-hint {
+    margin: 0 20px 16px;
   }
 
   .dialog__warning {

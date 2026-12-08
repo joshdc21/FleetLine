@@ -165,6 +165,34 @@ function CarsPage({
     }
   }
 
+  async function handleHideCar() {
+    if (!deletingCar) return
+    if (deletingCar.id == null) {
+      throw new Error('Cannot hide this car because its API ID is missing.')
+    }
+
+    const plate = deletingCar.licensePlate
+    await patchCar(deletingCar.id, { isActive: false })
+
+    setCars((current) => current.map((car) => (
+      car.licensePlate === plate ? { ...car, is_active: false } : car
+    )))
+    setDeletingCar(null)
+
+    try {
+      const response = await getCars()
+      if (!Array.isArray(response)) {
+        throw new Error('The cars API returned an invalid response.')
+      }
+      setCars(response.map(mapApiCar))
+      setCarsError('')
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'An unexpected error occurred.'
+      setCarsError(`Car was hidden, but the list could not be refreshed: ${message}`)
+    }
+  }
+
   return (
     <AdminLayout
       session={session}
@@ -291,7 +319,7 @@ function CarsPage({
       )}
 
       {deletingCar ? (
-        <DeleteCarDialog car={deletingCar} onConfirm={handleDeleteCar} onCancel={() => setDeletingCar(null)} />
+        <DeleteCarDialog car={deletingCar} onConfirm={handleDeleteCar} onSoftDelete={handleHideCar} onCancel={() => setDeletingCar(null)} />
       ) : null}
     </AdminLayout>
   )

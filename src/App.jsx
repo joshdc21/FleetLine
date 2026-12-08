@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { clearAdminSession, getAdminSession, saveAdminSession } from './api/adminSession'
+import { SESSION_EXPIRED_EVENT } from './api/API'
 import { getCars } from './api/carService'
 import { getDrivers } from './api/driverService'
 import { getAllUsers } from './api/userService'
 import { getBookings } from './api/bookingService'
 import AdminDashboardPage from './pages/AdminDashboardPage'
+import AdminLayout from './components/AdminLayout'
 import UsersPage from './pages/UsersPage'
 import UserDetailPage from './pages/UserDetailPage'
 import AdminLoginPage from './pages/AdminLoginPage'
@@ -19,7 +21,9 @@ import { mapApiBooking } from './utils/bookingsData'
 import { mapApiUser } from './utils/usersData'
 import './App.css'
 
-function UserDetailRoute({ session, onNavigate, onLogout, users, usersLoading, usersError }) {
+const LiveMapPage = lazy(() => import('./pages/LiveMapPage'))
+
+function UserDetailRoute({ session, onNavigate, onLogout, setUsers }) {
   const { userId } = useParams()
 
   return (
@@ -28,9 +32,7 @@ function UserDetailRoute({ session, onNavigate, onLogout, users, usersLoading, u
       onNavigate={onNavigate}
       onLogout={onLogout}
       userId={userId}
-      users={users}
-      usersLoading={usersLoading}
-      usersError={usersError}
+      setUsers={setUsers}
     />
   )
 }
@@ -51,6 +53,17 @@ function App() {
   const [bookings, setBookings] = useState([])
   const [bookingsLoading, setBookingsLoading] = useState(true)
   const [bookingsError, setBookingsError] = useState('')
+
+  useEffect(() => {
+    function handleSessionExpired() {
+      setUsersPageAction(null)
+      setSession(null)
+      navigate('/')
+    }
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired)
+  }, [navigate])
 
   useEffect(() => {
     if (!session) return undefined
@@ -195,7 +208,7 @@ function App() {
   function handleNavigate(pageId, userId) {
     if (pageId === 'create-booking') {
       setUsersPageAction(null)
-      navigate('/bookings/new')
+      navigate('/bookings')
     } else if (pageId === 'user-detail' && userId) {
       setUsersPageAction(null)
       navigate(`/users/${encodeURIComponent(userId)}`)
@@ -209,7 +222,7 @@ function App() {
       setUsersPageAction(null)
       if (pageId === 'dashboard') {
         navigate('/')
-      } else if (['users', 'drivers', 'cars', 'bookings', 'licenses'].includes(pageId)) {
+      } else if (['users', 'drivers', 'cars', 'bookings', 'tracking', 'licenses'].includes(pageId)) {
         navigate(`/${pageId}`)
       } else {
         navigate('/')
@@ -279,9 +292,7 @@ function App() {
             session={session}
             onNavigate={handleNavigate}
             onLogout={handleLogout}
-            users={users}
-            usersLoading={usersLoading}
-            usersError={usersError}
+            setUsers={setUsers}
           />
         }
       />
@@ -322,14 +333,34 @@ function App() {
             session={session}
             onNavigate={handleNavigate}
             onLogout={handleLogout}
-            bookings={bookings}
-            setBookings={setBookings}
-            bookingsLoading={bookingsLoading}
-            bookingsError={bookingsError}
-            users={users}
-            drivers={drivers}
-            cars={cars}
           />
+        }
+      />
+      <Route
+        path="/tracking"
+        element={
+          <Suspense
+            fallback={(
+              <AdminLayout
+                session={session}
+                activeItem="tracking"
+                currentPage="Live map"
+                onNavigate={handleNavigate}
+                onLogout={handleLogout}
+              >
+                <p className="app-page-loading" role="status">Loading live map…</p>
+              </AdminLayout>
+            )}
+          >
+            <LiveMapPage
+              session={session}
+              onNavigate={handleNavigate}
+              onLogout={handleLogout}
+              onOpenBooking={(bookingCode) => {
+                if (bookingCode) navigate(`/bookings/${encodeURIComponent(bookingCode)}`)
+              }}
+            />
+          </Suspense>
         }
       />
       <Route

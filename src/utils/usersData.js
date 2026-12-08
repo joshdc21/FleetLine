@@ -24,6 +24,8 @@ export function mapApiUser(user) {
     user.isActive === false || user.is_active === false ? 'inactive' : 'active'
   )
   const normalizedStatus = String(rawStatus).toLowerCase()
+  const license = user.drivingLicense
+  const licenseObject = license && typeof license === 'object' ? license : null
 
   return {
     id: String(id),
@@ -33,9 +35,24 @@ export function mapApiUser(user) {
     status: normalizedStatus === 'active' ? USER_STATUS.ACTIVE
       : normalizedStatus === 'inactive' ? USER_STATUS.INACTIVE
         : String(rawStatus),
+    isActive: normalizedStatus === 'active',
+    hasPassword: Boolean(user.hasPassword),
+    googleLinked: Boolean(user.googleLinked),
+    createdAt: user.createdAt ?? null,
+    updatedAt: user.updatedAt ?? null,
+    identityDocuments: Array.isArray(user.identityDocuments) ? user.identityDocuments : [],
+    drivingLicenseObject: licenseObject,
+    drivingLicense: typeof license === 'string'
+      ? license
+      : licenseObject?.number ?? '—',
+    bookings: user.bookings && typeof user.bookings === 'object'
+      ? {
+          total: Number(user.bookings.total) || 0,
+          active: Number(user.bookings.active) || 0,
+        }
+      : null,
     memberSince: user.memberSince ?? user.createdAt ?? '—',
-    totalBookings: user.totalBookings ?? 0,
-    drivingLicense: user.drivingLicense ?? '—',
+    totalBookings: user.bookings?.total ?? user.totalBookings ?? 0,
   }
 }
 

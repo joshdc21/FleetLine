@@ -48,6 +48,36 @@
   transform: translateY(1px);
 }
 
+.dashboard-heading__action:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.dashboard-heading__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dashboard-reminders-status {
+  max-width: 320px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: right;
+}
+
+.dashboard-reminders-status--done {
+  color: var(--color-status-active-text);
+}
+
+.dashboard-reminders-status--error {
+  color: var(--color-error);
+}
+
 .dashboard-metrics {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

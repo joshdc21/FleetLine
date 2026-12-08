@@ -126,6 +126,26 @@ function DriversPage({
     }
   }
 
+  async function handleRetireDriver() {
+    if (!deletingDriver) return
+
+    await patchDriver(deletingDriver.id, { isActive: false })
+    setDeletingDriver(null)
+
+    try {
+      const response = await getDrivers()
+      if (!Array.isArray(response)) {
+        throw new Error('The drivers API returned an invalid response.')
+      }
+      setDrivers(response.map(mapApiDriver))
+      setDriversError('')
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'An unexpected error occurred.'
+      setDriversError(`Driver was retired, but the list could not be refreshed: ${message}`)
+    }
+  }
+
   function handleOpenAdd() {
     setIsAddOpen(true)
   }
@@ -270,6 +290,7 @@ function DriversPage({
         <DeleteDriverDialog
           driver={deletingDriver}
           onConfirm={handleDeleteDriver}
+          onSoftDelete={handleRetireDriver}
           onCancel={() => setDeletingDriver(null)}
         />
       ) : null}
