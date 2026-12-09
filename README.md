@@ -1,55 +1,90 @@
-# Fleetline · Admin Portal
+# FleetLine Admin Portal
 
-React frontend for the Fleetline admin workspace, built from the Admin designs in the
-[NativeFinal Figma file](https://www.figma.com/design/4eYiwL5XlgV0IlhCb0Eig3/NativeFinal).
+The FleetLine Admin Portal is a React application for managing rental operations. It connects to the FleetLine API for authentication and operational data.
 
-This stage contains the **Admin Login** and **Dashboard** pages.
+## Features
 
-## Stack
+- Admin sign-in and persisted sessions
+- Dashboard with fleet and booking summaries
+- User, driver, and car management
+- Booking management
+- Live vehicle tracking
+- Driver license records and expiry monitoring
+- Search, filtering, pagination, and detail views
 
-- React 19 + Vite
-- Plain CSS with design tokens defined in `src/index.css`
-- Self-hosted Roboto via `@fontsource/roboto`
+## Tech stack
 
-## Scripts
+- React 19 and Vite
+- React Router
+- Leaflet for the live map
+- CSS with shared design tokens in `src/index.css`
+- Roboto via `@fontsource/roboto`
+- Oxlint
+
+## Getting started
+
+Install dependencies:
 
 ```bash
 npm install
-npm run dev      # start the development server
-npm run build    # production build
-npm run preview  # preview the production build
-npm run lint     # run Oxlint
 ```
 
-## Structure
+Start the development server:
+
+```bash
+npm run dev
+```
+
+## API configuration
+
+The API client uses `VITE_API_BASE_URL` when it is set. Otherwise, it uses the fallback configured in `src/api/API.js`.
+
+To use a local or alternate API, create a `.env.local` file in the project root:
+
+```env
+VITE_API_BASE_URL=https://your-api-host
+```
+
+The API must be reachable from the browser and allow requests from the app's origin. Vite exposes `VITE_` variables in the client build, so do not put credentials, tokens, or other secrets in them.
+
+Admin sign-in uses `POST /auth/admin/login`. Authenticated requests include the saved bearer token. The session is stored in browser `localStorage`; logging out or an expired session clears it.
+
+## Available scripts
+
+```bash
+npm run dev      # Start the development server
+npm run build    # Create a production build
+npm run preview  # Preview the production build
+npm run lint     # Run Oxlint
+```
+
+There is currently no test script configured in `package.json`.
+
+## Main pages
+
+| Path | Page |
+|---|---|
+| `/` | Dashboard |
+| `/users` | Users |
+| `/users/:userId` | User details |
+| `/drivers` | Drivers |
+| `/cars` | Cars |
+| `/bookings/*` | Bookings |
+| `/tracking` | Live map |
+| `/licenses` | Driving licenses |
+
+Unknown paths redirect to the dashboard.
+
+## Project structure
 
 ```text
 src/
-├── assets/admin/ Admin profile photo and icon assets
-├── components/   Reusable UI (sidebar, top bar, metrics, tables, form fields)
-├── hooks/        useAdminLogin, usePasswordVisibility
-├── pages/        AdminLoginPage, AdminDashboardPage
-├── api/          shared API client, admin authentication, and persisted session
-├── utils/        validation and dashboard data
-├── App.jsx       session state and page switching
-└── index.css     global styles and CSS variables
+├── api/          API clients and admin session handling
+├── assets/       Images and other static assets
+├── components/   Shared layouts, forms, dialogs, tables, and UI
+├── hooks/        Reusable React hooks
+├── pages/        Application pages
+├── utils/        Data mapping, formatting, filtering, and helpers
+├── App.jsx       Routes and shared application state
+└── index.css     Global styles and design tokens
 ```
-
-## Behaviour
-
-- Client-side validation for required username and password fields.
-- Show/Hide password toggle.
-- Admin sign-in sends a JSON `POST` to `https://api.fleetline-sgu.duckdns.org/auth/admin/login`.
-- The request currently sends `{ "username": "...", "password": "..." }`; match these field names
-  to the API contract if it expects different names.
-- Invalid credentials render the Figma `Login validation` state: the “Unable to sign in”
-  banner, red field borders, and the “Username or password is incorrect.” message.
-- A successful sign-in switches to the Figma `Dashboard` screen. **Logout** opens the
-  `Logout confirmation` dialog; confirming returns to the login page.
-- Successful login responses are stored in `localStorage` and restored on refresh until
-  their `expiresIn` duration passes. Logging out removes the stored session.
-- Authenticated requests through `apiRequest` can set `authenticated: true` to include
-  the stored bearer token.
-- API/network errors are shown in the sign-in error banner.
-- The layout is responsive: full sidebar on desktop, off-canvas navigation on tablet and
-  mobile, reflowing metric/booking cards, and a horizontally scrollable bookings table.

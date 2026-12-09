@@ -30,6 +30,7 @@ export function mapApiDriver(driver) {
     id: String(id),
     fullName: driver.name ?? driver.fullName ?? '',
     phone: driver.phoneNumber ?? driver.phone ?? '',
+    username: driver.username ?? '',
     availability,
     addedOn: driver.addedOn ?? driver.createdAt ?? '—',
     photoName: driver.photoName ?? '',

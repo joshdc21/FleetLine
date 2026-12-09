@@ -10,7 +10,7 @@ function AddDriverDialog({ driver, onSubmit, onCancel }) {
   const [formData, setFormData] = useState({
     fullName: driver?.fullName ?? '',
     phone: driver?.phone ?? '',
-    username: '',
+    username: driver?.username ?? '',
     password: '',
     availability: driver?.availability ?? DRIVER_AVAILABILITY.AVAILABLE,
     photoName: driver?.photoName ?? '',
@@ -98,7 +98,7 @@ function AddDriverDialog({ driver, onSubmit, onCancel }) {
 
     if (!formData.fullName.trim()) nextErrors.fullName = 'Enter the driver’s full name.'
     if (!formData.phone.trim()) nextErrors.phone = 'Enter a phone number.'
-    if (!isEditing && !/^[a-z0-9._-]{3,50}$/.test(formData.username)) {
+    if ((!isEditing || formData.username) && !/^[a-z0-9._-]{3,50}$/.test(formData.username.trim())) {
       nextErrors.username = 'Use 3–50 lowercase letters, digits, periods, underscores, or hyphens.'
     }
     if (!isEditing && !formData.password) nextErrors.password = 'Enter a password.'
@@ -116,6 +116,8 @@ function AddDriverDialog({ driver, onSubmit, onCancel }) {
               name: formData.fullName.trim(),
               phoneNumber: formData.phone.trim(),
               status: formData.availability,
+              ...(formData.username.trim() ? { username: formData.username.trim() } : {}),
+              ...(formData.password ? { password: formData.password } : {}),
             }
           : {
               ...formData,
@@ -197,44 +199,46 @@ function AddDriverDialog({ driver, onSubmit, onCancel }) {
               {errors.phone ? <p id="driver-phone-error" className="dialog__error" role="alert">{errors.phone}</p> : null}
             </div>
 
-            {!isEditing ? (
-              <div className="dialog__field">
-                <label htmlFor="driver-username" className="dialog__label">Username *</label>
-                <input
-                  id="driver-username"
-                  type="text"
-                  className={`dialog__input${errors.username ? ' dialog__input--error' : ''}`}
-                  value={formData.username}
-                  onChange={(event) => handleChange('username', event.target.value)}
-                  aria-invalid={Boolean(errors.username)}
-                  aria-describedby={errors.username ? 'driver-username-error' : 'driver-username-help'}
-                  autoComplete="username"
-                  minLength={3}
-                  maxLength={50}
-                  pattern="[a-z0-9._-]{3,50}"
-                />
-                <p id="driver-username-help" className="driver-form-dialog__help">
-                </p>
-                {errors.username ? <p id="driver-username-error" className="dialog__error" role="alert">{errors.username}</p> : null}
-              </div>
-            ) : null}
+            <div className="dialog__field">
+              <label htmlFor="driver-username" className="dialog__label">Username{isEditing ? '' : ' *'}</label>
+              <input
+                id="driver-username"
+                type="text"
+                className={`dialog__input${errors.username ? ' dialog__input--error' : ''}`}
+                value={formData.username}
+                onChange={(event) => handleChange('username', event.target.value)}
+                aria-invalid={Boolean(errors.username)}
+                aria-describedby={errors.username ? 'driver-username-error' : 'driver-username-help'}
+                autoComplete="username"
+                minLength={3}
+                maxLength={50}
+                pattern="[a-z0-9._-]{3,50}"
+              />
+              <p id="driver-username-help" className="driver-form-dialog__help">
+                Use 3–50 lowercase letters, digits, periods, underscores, or hyphens.
+              </p>
+              {errors.username ? <p id="driver-username-error" className="dialog__error" role="alert">{errors.username}</p> : null}
+            </div>
 
-            {!isEditing ? (
-              <div className="dialog__field">
-                <label htmlFor="driver-password" className="dialog__label">Password *</label>
-                <input
-                  id="driver-password"
-                  type="password"
-                  className={`dialog__input${errors.password ? ' dialog__input--error' : ''}`}
-                  value={formData.password}
-                  onChange={(event) => handleChange('password', event.target.value)}
-                  aria-invalid={Boolean(errors.password)}
-                  aria-describedby={errors.password ? 'driver-password-error' : undefined}
-                  autoComplete="new-password"
-                />
-                {errors.password ? <p id="driver-password-error" className="dialog__error" role="alert">{errors.password}</p> : null}
-              </div>
-            ) : null}
+            <div className="dialog__field">
+              <label htmlFor="driver-password" className="dialog__label">
+                Password{isEditing ? '' : ' *'}
+              </label>
+              <input
+                id="driver-password"
+                type="password"
+                className={`dialog__input${errors.password ? ' dialog__input--error' : ''}`}
+                value={formData.password}
+                onChange={(event) => handleChange('password', event.target.value)}
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? 'driver-password-error' : isEditing ? 'driver-password-help' : undefined}
+                autoComplete="new-password"
+              />
+              {isEditing ? (
+                <p id="driver-password-help" className="driver-form-dialog__help">Leave blank to keep the current password.</p>
+              ) : null}
+              {errors.password ? <p id="driver-password-error" className="dialog__error" role="alert">{errors.password}</p> : null}
+            </div>
 
             <div className="dialog__field">
               <label htmlFor="driver-availability" className="dialog__label">Availability *</label>
