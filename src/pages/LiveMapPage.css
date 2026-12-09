@@ -273,6 +273,12 @@
   line-height: 17px;
 }
 
+.live-map__vehicle-route {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+
 .live-map__vehicle-plate {
   color: var(--color-muted);
   font-size: 11px;
@@ -393,7 +399,7 @@
   width: 36px;
   height: 36px;
   margin: -18px 0 0 -18px;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--vehicle-color, var(--color-accent));
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 3px 8px rgba(13, 31, 59, 0.28);
@@ -403,7 +409,7 @@
 .live-map__pin-car svg {
   width: 21px;
   height: 21px;
-  fill: var(--color-accent);
+  fill: var(--vehicle-color, var(--color-accent));
 }
 
 .live-map__pin--selected .live-map__pin-car {

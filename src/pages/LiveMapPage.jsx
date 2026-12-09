@@ -8,8 +8,9 @@ import './LiveMapPage.css'
 
 const POLL_INTERVAL_MS = 4000
 const DEFAULT_CENTER = [-6.2088, 106.8456]
-const DEFAULT_ZOOM = 13
+const DEFAULT_ZOOM = 12
 // const FALLBACK_LABEL = 'Track Route'
+const ROUTE_COLORS = ['#2563eb', '#db2777', '#059669', '#d97706', '#7c3aed', '#0891b2']
 
 const CAR_ICON_SVG = `
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -23,10 +24,20 @@ function clampPercent(value) {
   return Math.min(100, Math.max(0, number * 100))
 }
 
-function buildMarkerIcon(vehicle, isSelected) {
+function getVehicleColor(bookingId) {
+  const value = String(bookingId ?? '')
+  let hash = 0
+  for (let index = 0; index < value.length; index += 1) {
+    hash = (hash * 31 + value.charCodeAt(index)) | 0
+  }
+  return ROUTE_COLORS[Math.abs(hash) % ROUTE_COLORS.length]
+}
+
+function buildMarkerIcon(vehicle, isSelected, color) {
   const heading = Number.isFinite(Number(vehicle.headingDeg)) ? Number(vehicle.headingDeg) : 0
   const root = document.createElement('div')
   root.className = `live-map__pin${isSelected ? ' live-map__pin--selected' : ''}`
+  root.style.setProperty('--vehicle-color', color)
 
   const car = document.createElement('span')
   car.className = 'live-map__pin-car'
@@ -52,7 +63,6 @@ function LiveMapPage({ session, onNavigate, onLogout, onOpenBooking }) {
   const mapRef = useRef(null)
   const routeLayerRef = useRef(null)
   const markerLayerRef = useRef(null)
-  const hasFittedBoundsRef = useRef(false)
 
   const [tracking, setTracking] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -87,7 +97,6 @@ function LiveMapPage({ session, onNavigate, onLogout, onOpenBooking }) {
       mapRef.current = null
       routeLayerRef.current = null
       markerLayerRef.current = null
-      hasFittedBoundsRef.current = false
     }
   }, [])
 
@@ -128,47 +137,47 @@ function LiveMapPage({ session, onNavigate, onLogout, onOpenBooking }) {
     }
   }, [reloadKey])
 
-  useEffect(() => {
-    const map = mapRef.current
-    const layer = routeLayerRef.current
-    if (!map || !layer) return
-
-    layer.clearLayers()
-
-    const route = Array.isArray(tracking?.route) ? tracking.route : []
-    const latLngs = route
-      .filter((point) => Number.isFinite(Number(point?.lat)) && Number.isFinite(Number(point?.lng)))
-      .map((point) => [Number(point.lat), Number(point.lng)])
-
-    if (!latLngs.length) return
-
-    const closedRoute = latLngs.length > 2 ? [...latLngs, latLngs[0]] : latLngs
-    L.polyline(closedRoute, {
-      color: '#2563eb',
-      weight: 4,
-      opacity: 0.6,
-      dashArray: '9 9',
-      lineCap: 'round',
-    }).addTo(layer)
-
-    L.circleMarker(latLngs[0], {
-      radius: 5,
-      color: '#0e2140',
-      weight: 2,
-      fillColor: '#ffffff',
-      fillOpacity: 1,
-    }).addTo(layer)
-
-    if (!hasFittedBoundsRef.current) {
-      map.fitBounds(latLngs, { padding: [36, 36] })
-      hasFittedBoundsRef.current = true
-    }
-  }, [tracking])
-
   const vehicles = useMemo(
     () => (Array.isArray(tracking?.vehicles) ? tracking.vehicles : []),
     [tracking]
   )
+
+  useEffect(() => {
+    const layer = routeLayerRef.current
+    if (!layer) return
+
+    layer.clearLayers()
+
+    vehicles.forEach((vehicle) => {
+      const points = Array.isArray(vehicle?.route) ? vehicle.route : []
+      const latLngs = points
+        .filter((point) => Number.isFinite(Number(point?.lat)) && Number.isFinite(Number(point?.lng)))
+        .map((point) => [Number(point.lat), Number(point.lng)])
+
+      if (!latLngs.length) return
+
+      const firstPoint = latLngs[0]
+      const lastPoint = latLngs[latLngs.length - 1]
+      const isClosed = firstPoint[0] === lastPoint[0] && firstPoint[1] === lastPoint[1]
+      const closedRoute = latLngs.length > 2 && !isClosed ? [...latLngs, firstPoint] : latLngs
+      const color = getVehicleColor(vehicle.bookingId)
+
+      L.polyline(closedRoute, {
+        color,
+        weight: 4,
+        opacity: 0.65,
+        lineCap: 'round',
+      }).addTo(layer)
+
+      L.circleMarker(firstPoint, {
+        radius: 5,
+        color,
+        weight: 2,
+        fillColor: '#ffffff',
+        fillOpacity: 1,
+      }).addTo(layer)
+    })
+  }, [vehicles])
 
   useEffect(() => {
     const layer = markerLayerRef.current
@@ -183,7 +192,11 @@ function LiveMapPage({ session, onNavigate, onLogout, onOpenBooking }) {
       }
 
       const marker = L.marker([Number(position.lat), Number(position.lng)], {
-        icon: buildMarkerIcon(vehicle, vehicle.bookingId === selectedId),
+        icon: buildMarkerIcon(
+          vehicle,
+          vehicle.bookingId === selectedId,
+          getVehicleColor(vehicle.bookingId)
+        ),
         title: `${vehicle.bookingCode} · ${vehicle.car?.brand ?? ''} ${vehicle.car?.model ?? ''}`.trim(),
         riseOnHover: true,
         zIndexOffset: vehicle.bookingId === selectedId ? 500 : 0,
@@ -227,13 +240,12 @@ function LiveMapPage({ session, onNavigate, onLogout, onOpenBooking }) {
       ? selectedDetail
       : vehicles.find((item) => item.bookingId === selectedId) ?? null
   )
+  // const label = tracking?.label || FALLBACK_LABEL
 
   function handleRefresh() {
     setLoading(true)
     setReloadKey((key) => key + 1)
   }
-
-  // const label = FALLBACK_LABEL
 
   return (
     <AdminLayout
@@ -252,7 +264,7 @@ function LiveMapPage({ session, onNavigate, onLogout, onOpenBooking }) {
             </p>
           </div>
           <div className="live-map-heading__actions">
-            {/* <span className="live-map-label" title="There is no real GPS; positions are generated for the demo">
+            {/* <span className="live-map-label" title={tracking?.simulated ? 'Vehicle positions are simulated' : undefined}>
               {label}
             </span> */}
             <button
@@ -326,6 +338,9 @@ function LiveMapPage({ session, onNavigate, onLogout, onOpenBooking }) {
                         <span className="live-map__vehicle-car">
                           {vehicle.car?.brand} {vehicle.car?.model}
                         </span>
+                        {vehicle.routeName ? (
+                          <span className="live-map__vehicle-route">{vehicle.routeName}</span>
+                        ) : null}
                         <span className="live-map__vehicle-plate">{vehicle.car?.licensePlate}</span>
                         <span className="live-map__vehicle-progress" aria-hidden="true">
                           <span style={{ width: `${percent}%` }} />
@@ -360,6 +375,12 @@ function LiveMapPage({ session, onNavigate, onLogout, onOpenBooking }) {
                     <dt>Last position</dt>
                     <dd>{formatDateTime(selectedVehicle.at)}</dd>
                   </div>
+                  {selectedVehicle.routeName ? (
+                    <div>
+                      <dt>Route</dt>
+                      <dd>{selectedVehicle.routeName}</dd>
+                    </div>
+                  ) : null}
                   {selectedVehicle.returnedAt ? (
                     <div>
                       <dt>Returned</dt>
