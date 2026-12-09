@@ -173,6 +173,13 @@
   line-height: 20px;
 }
 
+.driver-detail__booking-error {
+  margin: -8px 0 20px;
+  color: var(--color-danger);
+  font-size: 13px;
+  line-height: 19px;
+}
+
 .driver-detail__context-list {
   display: flex;
   flex-direction: column;

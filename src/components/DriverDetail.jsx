@@ -1,5 +1,14 @@
-function DriverDetail({ driver, onBack, onEdit, onDelete }) {
-  const availabilityClass = driver.availability.toLowerCase()
+function DriverDetail({
+  driver,
+  bookingSummary,
+  bookingSummaryLoading,
+  bookingSummaryError,
+  onBack,
+  onEdit,
+  onDelete,
+}) {
+  const availability = bookingSummary?.availability ?? driver.availability
+  const availabilityClass = availability.toLowerCase()
 
   return (
     <div className="driver-detail">
@@ -38,7 +47,7 @@ function DriverDetail({ driver, onBack, onEdit, onDelete }) {
               <span className="driver-detail__label">Availability</span>
               <span className="driver-detail__value">
                 <span className={`driver-availability driver-availability--${availabilityClass}`}>
-                  {driver.availability}
+                  {availability}
                 </span>
               </span>
             </div>
@@ -71,18 +80,35 @@ function DriverDetail({ driver, onBack, onEdit, onDelete }) {
             <p className="driver-detail__context-desc">
               Available drivers can be assigned to a booking. Existing assignments are checked for overlapping rental dates.
             </p>
+            {bookingSummaryError ? (
+              <p className="driver-detail__booking-error" role="alert">
+                Booking details could not be loaded: {bookingSummaryError}
+              </p>
+            ) : null}
             <dl className="driver-detail__context-list">
               <div className="driver-detail__context-item">
                 <dt className="driver-detail__label">Current availability</dt>
-                <dd className="driver-detail__context-value">{driver.availability}</dd>
+                <dd className="driver-detail__context-value">{availability}</dd>
               </div>
               <div className="driver-detail__context-item">
                 <dt className="driver-detail__label">Next booking</dt>
-                <dd className="driver-detail__context-value">{driver.nextBooking || 'No upcoming booking'}</dd>
+                <dd className="driver-detail__context-value">
+                  {bookingSummaryLoading
+                    ? 'Loading bookings…'
+                    : bookingSummaryError
+                      ? 'Unavailable'
+                      : bookingSummary?.nextBooking ?? driver.nextBooking ?? 'No upcoming booking'}
+                </dd>
               </div>
               <div className="driver-detail__context-item">
                 <dt className="driver-detail__label">Assigned car</dt>
-                <dd className="driver-detail__context-value">{driver.assignedCar || 'Not assigned'}</dd>
+                <dd className="driver-detail__context-value">
+                  {bookingSummaryLoading
+                    ? 'Loading bookings…'
+                    : bookingSummaryError
+                      ? 'Unavailable'
+                      : bookingSummary?.assignedCar ?? driver.assignedCar ?? 'Not assigned'}
+                </dd>
               </div>
             </dl>
           </div>

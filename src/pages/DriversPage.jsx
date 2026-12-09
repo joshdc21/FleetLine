@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createDriver, getDrivers, patchDriver, deleteDriver } from '../api/driverService'
+import { getBookings } from '../api/bookingService'
 import AdminLayout from '../components/AdminLayout'
 import AddDriverDialog from '../components/AddDriverDialog'
 import DeleteDriverDialog from '../components/DeleteDriverDialog'
@@ -7,16 +8,72 @@ import DriverDetail from '../components/DriverDetail'
 import DriversMetrics from '../components/DriversMetrics'
 import DriversTable from '../components/DriversTable'
 import {
+  DRIVER_AVAILABILITY,
   DRIVERS_FILTER_OPTIONS,
   DRIVERS_HEADING,
   getDriverMetrics,
   mapApiDriver,
   getPaginatedDrivers,
 } from '../utils/driversData'
+import { formatBookingDates, mapApiBooking } from '../utils/bookingsData'
 import './DriversPage.css'
 import '../components/DriverDetail.css'
 
 const PAGE_SIZE = 7
+
+function getDriverBookingSummary(driver, bookings) {
+  const driverName = driver.fullName.trim().toLowerCase()
+  const assignedBookings = bookings.filter((booking) => {
+    if (!booking.withDriver) return false
+
+    const raw = booking.raw
+    const assignedDriverId =
+      raw.driver?.id ?? raw.driver?.driverId ?? raw.driverId ?? raw.driver_id
+    if (assignedDriverId !== undefined && assignedDriverId !== null) {
+      return String(assignedDriverId) === driver.id
+    }
+
+    const assignedDriverName = raw.driver?.name ?? raw.driverName ?? ''
+    return String(assignedDriverName).trim().toLowerCase() === driverName
+  })
+
+  const inProgressBookings = assignedBookings
+    .filter((booking) => booking.rawStatus === 'in_progress')
+    .sort((left, right) => right.startDate.localeCompare(left.startDate))
+
+  const now = new Date()
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-')
+  const upcomingBookings = assignedBookings
+    .filter((booking) => (
+      booking.rawStatus === 'confirmed'
+      && booking.startDate
+      && booking.startDate >= today
+    ))
+    .sort((left, right) => left.startDate.localeCompare(right.startDate))
+
+  const nextBooking = upcomingBookings[0]
+  const assignedBooking = inProgressBookings[0] ?? nextBooking
+  const assignedCar = assignedBooking
+    ? [
+        assignedBooking.car !== '—' ? assignedBooking.car : '',
+        assignedBooking.licensePlate !== '—' ? assignedBooking.licensePlate : '',
+      ].filter(Boolean).join(' · ')
+    : ''
+
+  return {
+    availability: inProgressBookings.length
+      ? DRIVER_AVAILABILITY.ON_TRIP
+      : driver.availability,
+    nextBooking: nextBooking
+      ? `#${nextBooking.bookingCode} · ${formatBookingDates(nextBooking.startDate, nextBooking.endDate)}`
+      : 'No upcoming booking',
+    assignedCar: assignedCar || 'Not assigned',
+  }
+}
 
 function DriversPage({
   session,
@@ -35,6 +92,7 @@ function DriversPage({
   const [editingDriver, setEditingDriver] = useState(null)
   const [deletingDriver, setDeletingDriver] = useState(null)
   const [selectedDriverId, setSelectedDriverId] = useState(null)
+  const [driverBookingResult, setDriverBookingResult] = useState(null)
 
   const pagination = getPaginatedDrivers({
     drivers,
@@ -45,9 +103,50 @@ function DriversPage({
   })
   const { items, total, totalPages, showingStart, showingEnd } = pagination
   const selectedDriver = drivers.find((driver) => driver.id === selectedDriverId)
+  const hasCurrentBookingResult = driverBookingResult?.driverId === selectedDriverId
+  const driverBookings = hasCurrentBookingResult ? driverBookingResult.bookings : []
+  const driverBookingsLoading = Boolean(selectedDriverId) && !hasCurrentBookingResult
+  const driverBookingsError = hasCurrentBookingResult ? driverBookingResult.error : ''
+  const driverBookingSummary = selectedDriver
+    ? getDriverBookingSummary(selectedDriver, driverBookings)
+    : null
   const metrics = getDriverMetrics(drivers)
   const canShowDriverList =
     !driversLoading && (!driversError || drivers.length > 0)
+
+  useEffect(() => {
+    if (!selectedDriverId) return undefined
+
+    let isMounted = true
+
+    getBookings()
+      .then((response) => {
+        if (!Array.isArray(response)) {
+          throw new Error('The bookings API returned an invalid response.')
+        }
+        const mappedBookings = response.map(mapApiBooking)
+        if (isMounted) {
+          setDriverBookingResult({
+            driverId: selectedDriverId,
+            bookings: mappedBookings,
+            error: '',
+          })
+        }
+      })
+      .catch((error) => {
+        if (isMounted) {
+          setDriverBookingResult({
+            driverId: selectedDriverId,
+            bookings: [],
+            error: error instanceof Error ? error.message : 'Unable to load driver bookings.',
+          })
+        }
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [selectedDriverId])
 
   async function handleAddDriver(formData) {
     await createDriver({
@@ -168,6 +267,11 @@ function DriversPage({
     setDeletingDriver(driver)
   }
 
+  function handleOpenView(driver) {
+    setDriverBookingResult(null)
+    setSelectedDriverId(driver.id)
+  }
+
   return (
     <AdminLayout
       session={session}
@@ -179,6 +283,9 @@ function DriversPage({
       {selectedDriver ? (
         <DriverDetail
           driver={selectedDriver}
+          bookingSummary={driverBookingSummary}
+          bookingSummaryLoading={driverBookingsLoading}
+          bookingSummaryError={driverBookingsError}
           onBack={() => setSelectedDriverId(null)}
           onEdit={() => handleOpenEdit(selectedDriver)}
           onDelete={() => handleOpenDelete(selectedDriver)}
@@ -230,7 +337,7 @@ function DriversPage({
           {canShowDriverList ? (
             <DriversTable
               drivers={items}
-              onView={(driver) => setSelectedDriverId(driver.id)}
+              onView={handleOpenView}
               onEdit={handleOpenEdit}
               onDelete={handleOpenDelete}
             />
