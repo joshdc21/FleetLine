@@ -59,12 +59,13 @@ export function mapApiCar(car) {
 }
 
 export function getCarMetrics(cars) {
+  const availableCarsCount = cars.filter((car) => car.is_active === true).length
   const count = (availability) =>
     cars.filter((car) => car.availability === availability).length
 
   return [
     { id: 'total', label: 'Total cars', value: cars.length, caption: 'Cars in your fleet' },
-    { id: 'available', label: 'Available', value: count(CAR_AVAILABILITY.AVAILABLE), caption: 'Ready to rent' },
+    { id: 'available', label: 'Available', value: availableCarsCount, caption: 'Ready to rent' },
     { id: 'booked', label: 'Booked', value: count(CAR_AVAILABILITY.BOOKED), caption: 'Assigned to active rentals' },
   ]
 }

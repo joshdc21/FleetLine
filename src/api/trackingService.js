@@ -24,7 +24,7 @@ export async function getTracking() {
 
 export async function getTrackingForBooking(bookingId) {
   try {
-    const response = await apiRequest(`/admin/tracking/${encodeURIComponent(bookingId)}`, {
+    const response = await apiRequest(`/admin/tracking/${bookingId}`, {
       method: 'GET',
       authenticated: true
     })

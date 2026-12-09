@@ -9,7 +9,7 @@ import './LiveMapPage.css'
 const POLL_INTERVAL_MS = 4000
 const DEFAULT_CENTER = [-6.2088, 106.8456]
 const DEFAULT_ZOOM = 13
-const FALLBACK_LABEL = 'Simulated route - demo data'
+// const FALLBACK_LABEL = 'Track Route'
 
 const CAR_ICON_SVG = `
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -233,7 +233,7 @@ function LiveMapPage({ session, onNavigate, onLogout, onOpenBooking }) {
     setReloadKey((key) => key + 1)
   }
 
-  const label = tracking?.label || FALLBACK_LABEL
+  // const label = FALLBACK_LABEL
 
   return (
     <AdminLayout
@@ -252,9 +252,9 @@ function LiveMapPage({ session, onNavigate, onLogout, onOpenBooking }) {
             </p>
           </div>
           <div className="live-map-heading__actions">
-            <span className="live-map-label" title="There is no real GPS; positions are generated for the demo">
+            {/* <span className="live-map-label" title="There is no real GPS; positions are generated for the demo">
               {label}
-            </span>
+            </span> */}
             <button
               type="button"
               className="live-map__refresh"

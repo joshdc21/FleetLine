@@ -46,18 +46,34 @@ function CarDetail({ car, onBack, onEdit, onDelete }) {
           </dl>
         </section>
 
-        <aside className="car-detail__context">
-          <h2 className="car-detail__section-title">Booking information</h2>
-          <span className={`car-availability car-availability--${availabilityClass}`}>{car.availability}</span>
-          <p className="car-detail__description">
-            {car.availability === 'Booked'
-              ? 'This car is assigned to an upcoming rental.'
-              : 'Availability is managed locally in this admin preview.'}
-          </p>
-          <dl className="car-detail__booking">
-            <div><dt>Upcoming booking</dt><dd>{car.upcomingBooking || 'No upcoming booking'}</dd></div>
-            <div><dt>Rental dates</dt><dd>{car.rentalDates || '—'}</dd></div>
-          </dl>
+        <aside className="car-detail__sidebar">
+          <section className="car-detail__vehicle">
+            {car.photoDataUrl ? (
+              <img
+                className="car-detail__image"
+                src={car.photoDataUrl}
+                alt={`${car.brand} ${car.carModel}`.trim()}
+              />
+            ) : (
+              <div className="car-detail__image-placeholder">No car image available</div>
+            )}
+            <h2 className="car-detail__vehicle-name">{car.carModel || 'Car model unavailable'}</h2>
+            <p className="car-detail__vehicle-plate">{car.licensePlate || 'License plate unavailable'}</p>
+          </section>
+
+          <section className="car-detail__context">
+            <h2 className="car-detail__section-title">Booking information</h2>
+            <span className={`car-availability car-availability--${availabilityClass}`}>{car.availability}</span>
+            <p className="car-detail__description">
+              {car.availability === 'Booked'
+                ? 'This car is assigned to an upcoming rental.'
+                : 'Availability is managed locally in this admin preview.'}
+            </p>
+            <dl className="car-detail__booking">
+              <div><dt>Upcoming booking</dt><dd>{car.upcomingBooking || 'No upcoming booking'}</dd></div>
+              <div><dt>Rental dates</dt><dd>{car.rentalDates || '—'}</dd></div>
+            </dl>
+          </section>
         </aside>
       </div>
     </div>
