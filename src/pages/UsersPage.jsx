@@ -23,6 +23,7 @@ function UsersPage({ session, onNavigate, onLogout, users = [], setUsers, setUse
   const [statusFilter, setStatusFilter] = useState('all')
   const [page, setPage] = useState(1)
   const [isAddOpen, setIsAddOpen] = useState(false)
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [editingUser, setEditingUser] = useState(null)
   const [deletingUser, setDeletingUser] = useState(null)
 
@@ -72,6 +73,22 @@ function UsersPage({ session, onNavigate, onLogout, users = [], setUsers, setUse
 
   function handleOpenAdd() {
     setIsAddOpen(true)
+  }
+
+  async function handleRefresh() {
+    setIsRefreshing(true)
+    try {
+      const response = await getAllUsers()
+      if (!Array.isArray(response)) {
+        throw new Error('The users API returned an invalid response.')
+      }
+      setUsers(response.map(mapApiUser))
+      setUsersError('')
+    } catch (error) {
+      setUsersError(error instanceof Error ? error.message : 'Unable to load users.')
+    } finally {
+      setIsRefreshing(false)
+    }
   }
 
   function handleCloseAdd() {
@@ -195,9 +212,19 @@ function UsersPage({ session, onNavigate, onLogout, users = [], setUsers, setUse
           <h1 className="users-heading__title">{USERS_HEADING.title}</h1>
           <p className="users-heading__subtitle">{USERS_HEADING.subtitle}</p>
         </div>
-        <button type="button" className="users-heading__action" onClick={handleOpenAdd}>
-          +  Add user
-        </button>
+        <div className="users-heading__actions">
+          <button
+            type="button"
+            className="users-heading__refresh"
+            onClick={handleRefresh}
+            disabled={usersLoading || isRefreshing}
+          >
+            {isRefreshing ? 'Refreshing…' : 'Refresh'}
+          </button>
+          <button type="button" className="users-heading__action" onClick={handleOpenAdd}>
+            +  Add user
+          </button>
+        </div>
       </header>
 
       <UsersMetrics metrics={userMetrics} />

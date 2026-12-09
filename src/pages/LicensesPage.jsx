@@ -289,6 +289,7 @@ function LicensesPage({
   driversError,
   setDriversError,
 }) {
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [countryFilter, setCountryFilter] = useState('all')
@@ -307,6 +308,22 @@ function LicensesPage({
   const metrics = getLicenseMetrics(licenses)
   const selectedLicense = licenses.find((item) => item.driverId === selectedDriverId)
   const canShowLicenseList = !driversLoading && (!driversError || drivers.length > 0)
+
+  async function handleRefresh() {
+    setIsRefreshing(true)
+    try {
+      const response = await getDrivers()
+      if (!Array.isArray(response)) {
+        throw new Error('The drivers API returned an invalid response.')
+      }
+      setDrivers(response.map(mapApiDriver))
+      setDriversError('')
+    } catch (error) {
+      setDriversError(error instanceof Error ? error.message : 'Unable to load driver licenses.')
+    } finally {
+      setIsRefreshing(false)
+    }
+  }
 
   function closeForm() {
     setIsAdding(false)
@@ -386,7 +403,17 @@ function LicensesPage({
         <>
           <header className="licenses-heading">
             <div><h1>{LICENSE_HEADING.title}</h1><p>{LICENSE_HEADING.subtitle}</p></div>
-            <button type="button" className="license-button license-button--primary" onClick={() => setIsAdding(true)} disabled={driversLoading}>+ Add license</button>
+            <div className="licenses-heading__actions">
+              <button
+                type="button"
+                className="license-button license-button--secondary"
+                onClick={handleRefresh}
+                disabled={driversLoading || isRefreshing}
+              >
+                {isRefreshing ? 'Refreshing…' : 'Refresh'}
+              </button>
+              <button type="button" className="license-button license-button--primary" onClick={() => setIsAdding(true)} disabled={driversLoading}>+ Add license</button>
+            </div>
           </header>
           {driversLoading ? <p role="status">Loading drivers…</p> : null}
           {driversError ? <p role="alert">Unable to load driver licenses: {driversError}</p> : null}

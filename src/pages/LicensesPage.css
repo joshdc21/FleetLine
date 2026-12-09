@@ -7,6 +7,12 @@
   gap: 20px;
 }
 
+.licenses-heading__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
 .licenses-heading h1,
 .license-form-heading h1,
 .license-detail-heading h1 {
@@ -362,7 +368,8 @@
 
 @media (max-width: 600px) {
   .licenses-heading { align-items: flex-start; flex-direction: column; }
-  .licenses-heading > .license-button { width: 100%; }
+  .licenses-heading__actions { width: 100%; }
+  .licenses-heading__actions .license-button { flex: 1; }
   .licenses-toolbar { align-items: stretch; flex-direction: column; }
   .licenses-search { max-width: none; min-width: 0; }
   .licenses-toolbar select { width: 100%; }

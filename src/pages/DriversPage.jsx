@@ -89,6 +89,7 @@ function DriversPage({
   const [availabilityFilter, setAvailabilityFilter] = useState('all')
   const [page, setPage] = useState(1)
   const [isAddOpen, setIsAddOpen] = useState(false)
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [editingDriver, setEditingDriver] = useState(null)
   const [deletingDriver, setDeletingDriver] = useState(null)
   const [selectedDriverId, setSelectedDriverId] = useState(null)
@@ -113,6 +114,22 @@ function DriversPage({
   const metrics = getDriverMetrics(drivers)
   const canShowDriverList =
     !driversLoading && (!driversError || drivers.length > 0)
+
+  async function handleRefresh() {
+    setIsRefreshing(true)
+    try {
+      const response = await getDrivers()
+      if (!Array.isArray(response)) {
+        throw new Error('The drivers API returned an invalid response.')
+      }
+      setDrivers(response.map(mapApiDriver))
+      setDriversError('')
+    } catch (error) {
+      setDriversError(error instanceof Error ? error.message : 'Unable to load drivers.')
+    } finally {
+      setIsRefreshing(false)
+    }
+  }
 
   useEffect(() => {
     if (!selectedDriverId) return undefined
@@ -297,9 +314,19 @@ function DriversPage({
               <h1 className="drivers-heading__title">{DRIVERS_HEADING.title}</h1>
               <p className="drivers-heading__subtitle">{DRIVERS_HEADING.subtitle}</p>
             </div>
-            <button type="button" className="drivers-heading__action" onClick={handleOpenAdd} disabled={driversLoading}>
-              + Add driver
-            </button>
+            <div className="drivers-heading__actions">
+              <button
+                type="button"
+                className="drivers-heading__refresh"
+                onClick={handleRefresh}
+                disabled={driversLoading || isRefreshing}
+              >
+                {isRefreshing ? 'Refreshing…' : 'Refresh'}
+              </button>
+              <button type="button" className="drivers-heading__action" onClick={handleOpenAdd} disabled={driversLoading}>
+                + Add driver
+              </button>
+            </div>
           </header>
 
           {driversLoading ? <p role="status">Loading drivers…</p> : null}
